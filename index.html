@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>您的购物车 | 云资源采购</title>
+<style>
+  :root {
+    color-scheme: light;
+    --ink: #171b1d;
+    --muted: #525c63;
+    --canvas: #fff;
+    --rule: #dbe0e3;
+    --accent: #126773;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--canvas); color: var(--ink); }
+  button { font: inherit; cursor: pointer; }
+  button:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
+  .wrap { width: min(1180px, 100% - 72px); margin: 0 auto; }
+  .print {
+    min-height: 44px; padding: 0 13px; border: 1px solid var(--rule); background: #fff;
+    border-radius: 7px; color: var(--ink); font-size: 14px; font-weight: 650;
+  }
+  .print:hover { background: #eaf1f3; }
+  main.wrap { padding-top: 61px; padding-bottom: 42px; }
+  .intro { margin-bottom: 33px; }
+  h1, h2, h3, p { margin: 0; }
+  h1 { font-size: clamp(32px, 4.3vw, 52px); font-weight: 770; letter-spacing: -.035em; line-height: 1.16; }
+  .intro p { margin-top: 11px; color: var(--muted); font-size: 15px; line-height: 1.65; }
+  .layout { display: grid; grid-template-columns: minmax(0, 1.83fr) minmax(326px, 1fr); gap: 38px; align-items: start; }
+  .resources { border: 1px solid var(--rule); border-radius: 9px; padding: 0 25px; }
+  .resources-head { min-height: 68px; display: flex; gap: 12px; align-items: center; justify-content: space-between; }
+  h2 { font-size: 21px; line-height: 1.3; font-weight: 730; }
+  .term { color: var(--accent); background: #edf4f6; padding: 5px 11px; border-radius: 5px; font-size: 13px; font-weight: 650; white-space: nowrap; }
+  .resources ul { list-style: none; margin: 0; padding: 0; }
+  .resource {
+    display: grid; grid-template-columns: 59px minmax(0, 1fr) auto; gap: 17px;
+    align-items: start; padding: 23px 0; border-top: 1px solid var(--rule);
+  }
+  .resource h3 { font-size: 17px; line-height: 1.35; font-weight: 720; }
+  .resource p { margin-top: 6px; color: var(--muted); font-size: 14px; line-height: 1.62; }
+  .cost { white-space: nowrap; color: var(--accent); font-size: 19px; line-height: 1.3; font-weight: 710; font-variant-numeric: tabular-nums; }
+  .icon {
+    width: 59px; height: 59px; border-radius: 8px; position: relative;
+    background: #edf4f6; color: #1c5864; display: grid; place-items: center;
+  }
+  .icon i { display: block; position: relative; width: 23px; height: 23px; }
+  .icon i::before, .icon i::after { content: ""; position: absolute; }
+  .server i::before, .server i::after {
+    left: 0; width: 23px; height: 9px; border: 1.6px solid currentColor; border-radius: 2.5px;
+    background: radial-gradient(circle at 4px 50%, currentColor 1.1px, transparent 1.3px);
+  }
+  .server i::before { top: 2px; }
+  .server i::after { bottom: 2px; }
+  .database i { width: 22px; height: 22px; border: 1.6px solid currentColor; border-radius: 50% / 23%; }
+  .database i::before, .database i::after {
+    inset: 0 -1px auto; height: 6px; border-bottom: 1.5px solid currentColor; border-radius: 50%;
+  }
+  .database i::after { top: 7px; }
+  .storage i { width: 23px; height: 17px; margin-top: 4px; border: 1.6px solid currentColor; border-radius: 3px; }
+  .storage i::before { top: -6px; left: 0; width: 9px; height: 4px; border: 1.6px solid currentColor; border-bottom: 0; border-radius: 2px 2px 0 0; }
+  .storage i::after { top: 4px; left: 4px; right: 4px; border-top: 1.5px solid currentColor; }
+  .summary {
+    background: #f3f5f6; border-radius: 9px; padding: 27px;
+    position: sticky; top: 20px;
+  }
+  .summary-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 27px; }
+  .items-count { font-size: 14px; white-space: nowrap; color: var(--muted); }
+  .summary dl { margin: 0; }
+  .summary .line { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0 0 13px; font-size: 14px; }
+  .summary dt { color: var(--muted); }
+  .summary dd { margin: 0; font-weight: 650; }
+  .grand { margin-top: 19px; padding-top: 19px; border-top: 1px solid #cdd7db; }
+  .grand p { color: var(--ink); font-size: 15px; font-weight: 650; }
+  .grand strong {
+    display: block; margin-top: 6px; color: var(--accent); font-size: clamp(37px, 4.3vw, 52px);
+    line-height: 1.1; letter-spacing: -.045em; font-weight: 755; white-space: nowrap; font-variant-numeric: tabular-nums;
+  }
+  .primary {
+    margin-top: 21px; min-height: 49px; width: 100%; padding: 10px 14px; color: #fff;
+    background: #17272e; border: 0; border-radius: 7px; font-size: 15px; font-weight: 690;
+    display: flex; align-items: center; justify-content: center; gap: 9px;
+  }
+  .primary:hover { background: #284653; }
+  .summary .print { width: 100%; margin-top: 10px; }
+  .summary-note { margin-top: 12px; color: var(--muted); font-size: 13px; text-align: center; line-height: 1.5; }
+  .note { color: var(--muted); font-size: 13px; margin-top: 23px; line-height: 1.6; }
+  dialog {
+    width: min(440px, 100% - 32px); border: 1px solid var(--rule); border-radius: 16px;
+    color: var(--ink); padding: 26px; background: #fff;
+  }
+  dialog::backdrop { background: #132630a0; }
+  dialog p { margin-top: 10px; color: var(--muted); line-height: 1.65; }
+  dialog .print { margin-top: 18px; }
+  @media (max-width: 840px) {
+    .wrap { width: min(680px, 100% - 40px); }
+    .layout { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+    main.wrap { padding-top: 35px; }
+    .intro { margin-bottom: 23px; }
+    .summary { position: static; }
+  }
+  @media (max-width: 480px) {
+    .wrap { width: calc(100% - 32px); }
+    .print { padding-inline: 9px; }
+    main.wrap { padding-top: 26px; }
+    .resources, .summary { padding-inline: 15px; }
+    .resources-head { min-height: 59px; }
+    .resource { grid-template-columns: 42px minmax(0, 1fr); column-gap: 11px; row-gap: 7px; padding-block: 16px; }
+    .icon { width: 42px; height: 42px; }
+    .cost { grid-column: 2; font-size: 17px; }
+    .resource p { font-size: 13px; }
+    .note { margin-top: 16px; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    button { transition: background-color 160ms ease; }
+  }
+  @media print {
+    @page { margin: 14mm; }
+    body { background: #fff; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+    .wrap { width: 100%; }
+    main.wrap { padding: 25px 0 0; }
+    .layout { grid-template-columns: minmax(0, 1.6fr) minmax(240px, 1fr); gap: 14px; }
+    .intro { margin-bottom: 18px; }
+    .summary { position: static; }
+    .print, .primary, dialog { display: none; }
+    .summary-note { text-align: left; }
+    .resources, .summary { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="intro">
+    <h1>您的购物车</h1>
+    <p>三年云资源采购</p>
+  </header>
+  <div class="layout">
+    <section aria-labelledby="resources-title" class="resources">
+      <header class="resources-head">
+        <h2 id="resources-title">采购明细</h2>
+        <span class="term">36 个月</span>
+      </header>
+      <ul>
+        <li class="resource">
+          <span class="icon server" aria-hidden="true"><i></i></span>
+          <div>
+            <h3>生产应用服务器</h3>
+            <p>中国香港 Linux，4 核 16 GB、220 GB SSD。<br>含公网带宽及流量套餐。</p>
+          </div>
+          <data class="cost" value="15480.00">¥15,480.00</data>
+        </li>
+        <li class="resource">
+          <span class="icon database" aria-hidden="true"><i></i></span>
+          <div>
+            <h3>独立云数据库 RDS</h3>
+            <p>MySQL 双节点一主一备，2 核 4 GB、50 GB 数据盘。<br>应用通过内网访问。</p>
+          </div>
+          <data class="cost" value="25200.00">¥25,200.00</data>
+        </li>
+        <li class="resource">
+          <span class="icon storage" aria-hidden="true"><i></i></span>
+          <div>
+            <h3>对象存储 COS / OSS</h3>
+            <p>用于合同、报价附件、留档 PDF 和业务图片。<br>含存储容量、外网下载流量和读写请求预算。</p>
+          </div>
+          <data class="cost" value="5490.00">¥5,490.00</data>
+        </li>
+      </ul>
+    </section>
+    <aside class="summary" aria-labelledby="summary-title">
+      <div class="summary-top">
+        <h2 id="summary-title">订单摘要</h2>
+        <span class="items-count">3 项资源</span>
+      </div>
+      <dl>
+        <div class="line"><dt>采购周期</dt><dd>36 个月</dd></div>
+        <div class="line"><dt>结算币种</dt><dd>人民币 CNY</dd></div>
+        <div class="line"><dt>计价口径</dt><dd>未税</dd></div>
+      </dl>
+      <div class="grand">
+        <p>三年费用合计</p>
+        <strong><data id="total" value="46170.00">¥46,170.00</data></strong>
+      </div>
+      <button class="primary" type="button" id="payment-info">查看付款说明 <span aria-hidden="true">→</span></button>
+      <button class="print" type="button" id="print-preview">打印 / 保存 PDF</button>
+      <p class="summary-note">待确认付款方式</p>
+    </aside>
+  </div>
+  <p class="note">本页金额按上述三项资源预算计算，实际云资源费用以采购订单及账单为准。</p>
+</main>
+<dialog aria-labelledby="payment-title" id="payment-dialog">
+  <h2 id="payment-title">付款说明</h2>
+  <p>三项资源三年预算为人民币 <strong>46,170.00 元（未税）</strong>。请向报价方确认付款方式、开票信息和最终采购金额。</p>
+  <form method="dialog"><button class="print" autofocus>关闭</button></form>
+</dialog>
+<script>
+  document.getElementById('print-preview').addEventListener('click', () => window.print());
+  document.getElementById('payment-info').addEventListener('click', () => {
+    document.getElementById('payment-dialog').showModal();
+  });
+</script>
+</body>
+</html>
+
